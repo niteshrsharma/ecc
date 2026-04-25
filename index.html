@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>नागरिक सेवा — Civic Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f2ee;
+    --surface: #ffffff;
+    --surface2: #f9f8f5;
+    --border: #e5e2da;
+    --border2: #d0ccc2;
+    --text: #1a1916;
+    --text2: #6b6760;
+    --text3: #a09d98;
+    --accent: #2d5f3f;
+    --accent2: #e8f2ec;
+    --accent3: #b8d9c4;
+    --red: #c0392b;
+    --red-bg: #fdf0ee;
+    --amber: #c07b2b;
+    --amber-bg: #fdf6ee;
+    --blue: #2b5fc0;
+    --blue-bg: #eef2fd;
+    --r: 12px;
+    --r-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px; }
+  .devanagari { font-family: 'Tiro Devanagari Marathi', serif; }
+
+  /* SCREENS */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* LOGIN */
+  #s-login { align-items: center; justify-content: center; padding: 2rem; background: linear-gradient(160deg, #1a3d28 0%, #0f2318 100%); }
+  .login-card { background: var(--surface); border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 420px; box-shadow: var(--shadow-md); }
+  .login-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; }
+  .login-logo-icon { width: 48px; height: 48px; background: var(--accent); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+  .login-logo-icon svg { fill: white; width: 24px; height: 24px; }
+  .login-logo h1 { font-size: 22px; font-weight: 600; line-height: 1.2; }
+  .login-logo p { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .login-tabs { display: flex; background: var(--surface2); border-radius: var(--r-sm); padding: 4px; gap: 4px; margin-bottom: 1.5rem; }
+  .login-tab { flex: 1; padding: 8px; text-align: center; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text2); transition: all 0.2s; border: none; background: none; }
+  .login-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+  .field { margin-bottom: 1rem; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .field input, .field select { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--r-sm); font-family: inherit; font-size: 15px; color: var(--text); background: var(--surface); outline: none; transition: border-color 0.2s; }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: var(--r-sm); font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.15s; border: none; }
+  .btn-primary { background: var(--accent); color: white; width: 100%; padding: 12px; }
+  .btn-primary:hover { background: #245033; }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface2); }
+  .btn-sm { padding: 7px 14px; font-size: 13px; }
+  .otp-row { display: flex; gap: 8px; }
+  .otp-row input { flex: 1; text-align: center; font-size: 20px; font-weight: 600; letter-spacing: 4px; }
+  .demo-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1.5rem; }
+  .demo-pill { font-size: 12px; padding: 4px 10px; border-radius: 20px; cursor: pointer; border: 1px solid var(--border); color: var(--text2); background: var(--surface2); transition: all 0.15s; }
+  .demo-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent2); }
+
+  /* ADDRESS SETUP */
+  #s-address { align-items: center; justify-content: center; padding: 2rem; }
+  .address-card { background: var(--surface); border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 460px; box-shadow: var(--shadow-md); }
+  .step-header { margin-bottom: 2rem; }
+  .step-badge { display: inline-block; font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent2); padding: 4px 10px; border-radius: 20px; margin-bottom: 12px; letter-spacing: 0.04em; }
+  .step-header h2 { font-size: 22px; font-weight: 600; }
+  .step-header p { color: var(--text2); margin-top: 4px; font-size: 14px; }
+  .breadcrumb { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .bc-item { font-size: 12px; padding: 3px 10px; border-radius: 20px; }
+  .bc-item.done { background: var(--accent2); color: var(--accent); font-weight: 500; }
+  .bc-item.current { background: var(--accent); color: white; font-weight: 500; }
+  .bc-item.pending { background: var(--surface2); color: var(--text3); }
+
+  /* APP SHELL */
+  #s-app { flex-direction: column; }
+  .app-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 1.5rem; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .app-logo { display: flex; align-items: center; gap: 10px; }
+  .app-logo-icon { width: 34px; height: 34px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .app-logo-icon svg { fill: white; width: 16px; height: 16px; }
+  .app-logo span { font-weight: 600; font-size: 16px; }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .user-chip { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 20px; background: var(--surface2); border: 1px solid var(--border); cursor: pointer; }
+  .user-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: white; }
+  .role-badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .role-citizen { background: var(--blue-bg); color: var(--blue); }
+  .role-mod { background: var(--amber-bg); color: var(--amber); }
+  .role-superuser { background: #f0eefa; color: #5b2fc0; }
+  .role-state { background: #eef8f0; color: #1a7a3c; }
+  .role-district { background: #fff4e6; color: #b45309; }
+  .role-taluka { background: #fef0f0; color: #b91c1c; }
+  .role-block { background: #f0f7ff; color: #1d4ed8; }
+
+  .app-body { display: flex; flex: 1; min-height: calc(100vh - 60px); }
+  .sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); padding: 1.25rem 1rem; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--r-sm); cursor: pointer; color: var(--text2); font-size: 14px; font-weight: 500; transition: all 0.15s; }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent2); color: var(--accent); }
+  .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .nav-section { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 12px 4px; margin-top: 8px; }
+  .main { flex: 1; padding: 2rem; overflow-y: auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* CARDS */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.25rem; box-shadow: var(--shadow); }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; }
+  .card-title { font-size: 16px; font-weight: 600; }
+  .card-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.25rem; }
+  .stat-num { font-size: 28px; font-weight: 600; margin-top: 4px; }
+  .stat-label { font-size: 12px; color: var(--text2); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+  .page-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .page-sub { font-size: 14px; color: var(--text2); margin-bottom: 1.5rem; }
+
+  /* COMPLAINT CARD */
+  .complaint-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.25rem; margin-bottom: 1rem; transition: box-shadow 0.15s; }
+  .complaint-item:hover { box-shadow: var(--shadow-md); }
+  .complaint-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .complaint-id { font-size: 12px; color: var(--text3); font-weight: 500; }
+  .status-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+  .s-open { background: var(--amber-bg); color: var(--amber); }
+  .s-progress { background: var(--blue-bg); color: var(--blue); }
+  .s-resolved { background: #eef8f0; color: #1a7a3c; }
+  .s-rejected { background: var(--red-bg); color: var(--red); }
+  .complaint-title { font-weight: 500; font-size: 15px; margin-bottom: 4px; }
+  .complaint-desc { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .complaint-meta { display: flex; gap: 12px; margin-top: 10px; font-size: 12px; color: var(--text3); flex-wrap: wrap; }
+  .complaint-img { width: 80px; height: 60px; border-radius: 6px; object-fit: cover; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; overflow: hidden; }
+  .complaint-body { display: flex; gap: 12px; }
+  .complaint-content { flex: 1; }
+  .timeline { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .tl-item { display: flex; gap: 10px; margin-bottom: 8px; align-items: flex-start; }
+  .tl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent3); margin-top: 5px; flex-shrink: 0; }
+  .tl-dot.active { background: var(--accent); }
+  .tl-text { font-size: 12px; color: var(--text2); }
+  .tl-time { font-size: 11px; color: var(--text3); }
+
+  /* NOTIFICATION */
+  .notif-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.25rem; margin-bottom: 1rem; }
+  .notif-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .notif-scope { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+  .scope-state { background: #eef8f0; color: #1a7a3c; }
+  .scope-district { background: var(--amber-bg); color: var(--amber); }
+  .scope-taluka { background: var(--red-bg); color: var(--red); }
+  .scope-block { background: var(--blue-bg); color: var(--blue); }
+  .scope-area { background: #f4f0fa; color: #6b3fa0; }
+  .notif-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  .notif-body { font-size: 14px; color: var(--text2); line-height: 1.7; white-space: pre-line; }
+  .notif-body.devanagari { font-size: 15px; }
+  .notif-footer { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--text3); }
+
+  /* FORM */
+  .form-section { margin-bottom: 1.5rem; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: 0.04em; }
+  .form-input, .form-select, .form-textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--r-sm); font-family: inherit; font-size: 15px; color: var(--text); background: var(--surface); outline: none; transition: border-color 0.2s; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-textarea { resize: vertical; min-height: 100px; }
+  .upload-zone { border: 2px dashed var(--border2); border-radius: var(--r); padding: 2rem; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--surface2); }
+  .upload-zone:hover { border-color: var(--accent); background: var(--accent2); }
+  .upload-zone p { font-size: 14px; color: var(--text2); margin-top: 8px; }
+  .upload-zone .upload-icon { font-size: 32px; }
+  .img-preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: var(--r-sm); margin-top: 12px; display: none; }
+
+  /* MODERATOR */
+  .mod-compose { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.5rem; margin-bottom: 1.5rem; }
+
+  /* USER MANAGEMENT */
+  .user-row { display: flex; align-items: center; justify-content: space-between; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-sm); margin-bottom: 8px; background: var(--surface); }
+  .user-row-left { display: flex; align-items: center; gap: 10px; }
+  .user-info h4 { font-size: 14px; font-weight: 500; }
+  .user-info p { font-size: 12px; color: var(--text2); }
+
+  /* COMPLAINT MANAGEMENT */
+  .mgmt-table { width: 100%; border-collapse: collapse; }
+  .mgmt-table th { text-align: left; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .mgmt-table td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .mgmt-table tr:hover td { background: var(--surface2); }
+
+  /* MISC */
+  .divider { height: 1px; background: var(--border); margin: 1rem 0; }
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text3); }
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+  .alert { padding: 12px 16px; border-radius: var(--r-sm); font-size: 14px; margin-bottom: 1rem; }
+  .alert-success { background: #eef8f0; color: #1a7a3c; border: 1px solid #b8d9c4; }
+  .alert-error { background: var(--red-bg); color: var(--red); border: 1px solid #f5c8c8; }
+  .alert-info { background: var(--blue-bg); color: var(--blue); border: 1px solid #b8cef5; }
+  .hidden { display: none !important; }
+  .flex { display: flex; }
+  .flex-center { display: flex; align-items: center; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+  .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .mb-16 { margin-bottom: 16px; }
+
+  /* Tabs */
+  .tab-bar { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; gap: 0; }
+  .tab-btn { padding: 10px 20px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; background: none; color: var(--text2); border-bottom: 2px solid transparent; transition: all 0.15s; font-family: inherit; }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+  .modal-overlay.hidden { display: none; }
+  .modal { background: var(--surface); border-radius: 16px; padding: 2rem; width: 100%; max-width: 480px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .modal-close { background: var(--surface2); border: none; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--text2); }
+
+  select option { font-family: inherit; }
+
+  @media (max-width: 700px) {
+    .sidebar { display: none; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="s-login" class="screen active">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      </div>
+      <div>
+        <h1>नागरिक सेवा</h1>
+        <p>Civic Complaint Portal</p>
+      </div>
+    </div>
+
+    <div id="login-step-phone">
+      <div class="field">
+        <label>Mobile Number</label>
+        <input type="tel" id="phone-input" placeholder="Enter 10-digit mobile number" maxlength="10">
+      </div>
+      <button class="btn btn-primary" onclick="sendOTP()">Send OTP →</button>
+    </div>
+
+    <div id="login-step-otp" class="hidden">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px;">OTP sent to <strong id="otp-phone-display"></strong></p>
+      <div class="field">
+        <label>Enter OTP</label>
+        <div class="otp-row">
+          <input type="text" id="otp-input" placeholder="000000" maxlength="6">
+        </div>
+        <p style="font-size:11px;color:var(--text3);margin-top:6px;">Demo: use any 6-digit number</p>
+      </div>
+      <button class="btn btn-primary" onclick="verifyOTP()">Verify & Login →</button>
+      <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="backToPhone()">← Change Number</button>
+    </div>
+
+    <div class="divider"></div>
+    <p style="font-size:11px;color:var(--text3);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Demo Logins</p>
+    <div class="demo-pills">
+      <span class="demo-pill" onclick="demoLogin('superuser')">🔑 Super Admin</span>
+      <span class="demo-pill" onclick="demoLogin('state')">🏛️ State Officer</span>
+      <span class="demo-pill" onclick="demoLogin('district')">🏢 District Officer</span>
+      <span class="demo-pill" onclick="demoLogin('taluka')">🏘️ Taluka Officer</span>
+      <span class="demo-pill" onclick="demoLogin('block')">📍 Block Officer</span>
+      <span class="demo-pill" onclick="demoLogin('moderator')">📢 Moderator</span>
+      <span class="demo-pill" onclick="demoLogin('citizen')">👤 Citizen</span>
+    </div>
+  </div>
+</div>
+
+<!-- ADDRESS SETUP SCREEN -->
+<div id="s-address" class="screen">
+  <div class="address-card">
+    <div class="step-header">
+      <span class="step-badge">SETUP</span>
+      <h2>Your Location</h2>
+      <p>Select your area to receive relevant updates</p>
+    </div>
+    <div class="breadcrumb" id="addr-breadcrumb"></div>
+    <div class="field">
+      <label id="addr-label">Select State</label>
+      <select class="form-select" id="addr-select">
+        <option value="">-- Select --</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="addrNext()">Continue →</button>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="s-app" class="screen">
+  <header class="app-header">
+    <div class="app-logo">
+      <div class="app-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      </div>
+      <span>नागरिक सेवा</span>
+    </div>
+    <div class="header-right">
+      <span id="hdr-location" style="font-size:12px;color:var(--text2)"></span>
+      <div class="user-chip" onclick="logout()">
+        <div class="user-avatar" id="hdr-avatar">U</div>
+        <span id="hdr-name" style="font-size:13px;font-weight:500"></span>
+        <span id="hdr-role-badge" class="role-badge"></span>
+        <span style="font-size:12px;color:var(--text3)">↩</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <nav class="sidebar" id="sidebar"></nav>
+    <main class="main" id="main-content"></main>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay hidden" id="complaint-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size:18px;font-weight:600">Lodge Complaint</h3>
+      <button class="modal-close" onclick="closeModal('complaint-modal')">✕</button>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Category</label>
+      <select class="form-select" id="c-category">
+        <option>Water Supply</option>
+        <option>Road Damage</option>
+        <option>Garbage Collection</option>
+        <option>Street Light</option>
+        <option>Drainage / Sewage</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Description</label>
+      <textarea class="form-textarea" id="c-desc" placeholder="Describe the issue in detail..."></textarea>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Photo</label>
+      <div class="upload-zone" onclick="document.getElementById('c-photo').click()">
+        <div class="upload-icon">📷</div>
+        <p>Click to upload photo</p>
+      </div>
+      <input type="file" id="c-photo" accept="image/*" style="display:none" onchange="previewImg(this,'c-preview')">
+      <img id="c-preview" class="img-preview">
+    </div>
+    <button class="btn btn-primary" onclick="submitComplaint()">Submit Complaint</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="notif-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size:18px;font-weight:600">Send Notification</h3>
+      <button class="modal-close" onclick="closeModal('notif-modal')">✕</button>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Scope</label>
+      <select class="form-select" id="n-scope"></select>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Title</label>
+      <input class="form-input" id="n-title" placeholder="Notification title...">
+    </div>
+    <div class="form-section">
+      <label class="form-label">Message</label>
+      <textarea class="form-textarea" id="n-body" placeholder="Type your message here..." style="min-height:140px"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="sendNotification()">📢 Send Notification</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="user-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size:18px;font-weight:600" id="user-modal-title">Add Officer</h3>
+      <button class="modal-close" onclick="closeModal('user-modal')">✕</button>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Name</label>
+      <input class="form-input" id="um-name" placeholder="Full name">
+    </div>
+    <div class="form-section">
+      <label class="form-label">Mobile Number</label>
+      <input class="form-input" id="um-phone" placeholder="10-digit number">
+    </div>
+    <div class="form-section" id="um-area-section">
+      <label class="form-label" id="um-area-label">Assign Area</label>
+      <select class="form-select" id="um-area"></select>
+    </div>
+    <button class="btn btn-primary" onclick="saveUser()">Add Officer</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="complaint-detail-modal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <h3 style="font-size:18px;font-weight:600">Complaint Details</h3>
+      <button class="modal-close" onclick="closeModal('complaint-detail-modal')">✕</button>
+    </div>
+    <div id="complaint-detail-body"></div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA STORE =====================
+const DATA = {
+  geography: {
+    "Maharashtra": {
+      "Pune": {
+        "Haveli": { blocks: { "Kothrud": ["Kothrud Depot","Chandani Chowk","Paud Road"], "Katraj": ["Katraj","Dhankawadi","Bibwewadi"] }},
+        "Baramati": { blocks: { "Baramati City": ["Old Town","New Town","MIDC Area"], "Phaltan": ["Phaltan Main","Phaltan Rural"] }}
+      },
+      "Nashik": {
+        "Nashik City": { blocks: { "Nashik Road": ["Nashik Road Main","Deolali Camp"], "Cidco": ["Cidco Colony","Satpur"] }},
+        "Malegaon": { blocks: { "Malegaon Camp": ["Camp Area","Navi Peth"] }}
+      }
+    },
+    "Karnataka": {
+      "Bengaluru Urban": {
+        "Bengaluru": { blocks: { "Koramangala": ["Koramangala 4th Block","Koramangala 7th Block"], "Indiranagar": ["Indiranagar 1st Stage","Indiranagar 2nd Stage"] }},
+        "Yelahanka": { blocks: { "Yelahanka New Town": ["Yelahanka New Town Main","Sahakaranagar"] }}
+      }
+    }
+  },
+  users: [
+    { id:'u1', name:'Super Admin', phone:'9999900000', role:'superuser', scope:'all', scopeValue:'all' },
+    { id:'u2', name:'Rajesh Patil', phone:'9876543210', role:'state', scope:'state', scopeValue:'Maharashtra' },
+    { id:'u3', name:'Sanjay Desai', phone:'9876543211', role:'district', scope:'district', scopeValue:'Pune' },
+    { id:'u4', name:'Meena Kulkarni', phone:'9876543212', role:'taluka', scope:'taluka', scopeValue:'Haveli' },
+    { id:'u5', name:'Vikram Shinde', phone:'9876543213', role:'block', scope:'block', scopeValue:'Kothrud' },
+    { id:'u6', name:'Prathamesh Kothe', phone:'9876543214', role:'moderator', scope:'area', scopeValue:'Kothrud Depot', area:{state:'Maharashtra',district:'Pune',taluka:'Haveli',block:'Kothrud',area:'Kothrud Depot'} },
+    { id:'u7', name:'Anjali Sharma', phone:'9845678901', role:'citizen', scope:'area', scopeValue:'Kothrud Depot', area:{state:'Maharashtra',district:'Pune',taluka:'Haveli',block:'Kothrud',area:'Kothrud Depot'} }
+  ],
+  complaints: [
+    { id:'CMP-001', userId:'u7', category:'Water Supply', desc:'No water supply since 3 days in our building complex.', status:'progress', createdAt:'2026-04-22', updatedAt:'2026-04-23', area:{state:'Maharashtra',district:'Pune',taluka:'Haveli',block:'Kothrud',area:'Kothrud Depot'}, img:null, updates:[{msg:'Complaint received',date:'Apr 22'},{msg:'Assigned to Water Dept.',date:'Apr 22'},{msg:'Engineer visit scheduled',date:'Apr 23'}] },
+    { id:'CMP-002', userId:'u7', category:'Road Damage', desc:'Large pothole on main road causing accidents near the petrol pump.', status:'open', createdAt:'2026-04-24', updatedAt:'2026-04-24', area:{state:'Maharashtra',district:'Pune',taluka:'Haveli',block:'Kothrud',area:'Kothrud Depot'}, img:null, updates:[{msg:'Complaint received',date:'Apr 24'}] },
+    { id:'CMP-003', userId:'u7', category:'Street Light', desc:'Street lights not working for past week in lane 5.', status:'resolved', createdAt:'2026-04-18', updatedAt:'2026-04-21', area:{state:'Maharashtra',district:'Pune',taluka:'Haveli',block:'Kothrud',area:'Kothrud Depot'}, img:null, updates:[{msg:'Complaint received',date:'Apr 18'},{msg:'Work order issued',date:'Apr 19'},{msg:'Lights fixed ✓',date:'Apr 21'}] }
+  ],
+  notifications: [
+    { id:'n1', fromUser:'u6', scope:'area', scopeValue:'Kothrud Depot', title:'📢 पाणीपुरवठा सूचना 📢', body:'प्रभागातील नागरिकांना कळविण्यात येते की,\nबुधवार २२-४-२०२६ रोजी काही तांत्रिक अडचणी मुळे I ग्रुप पाणी पुरवठा सकाळी ऐवजी दुपारी 4 च्या पुढे पाणी पुरवठा होणार आहे कृपया नागरिकांनी सहकार्य करावे.\n\n💧 पाणीपुरवठा योग्य दाबाने केला जाईल.\n💧 नागरिकांनी पाण्याचा योग्य वापर करून सहकार्य करावे.\n💧 कोणतीही अडचण असल्यास संबंधित नगरसेवक यांच्याशी संपर्क साधावा.\n\nमार्गदर्शक,\nप्रथमेश दादा कोठे (नगरसेवक)\nसतीश अण्णा सिरसिल्ला (नगरसेवक)\nदिपिकाताई यलदंडी (नगरसेविका)\nउज्वलाताई दासरी (नगरसेविका)', createdAt:'2026-04-22', area:{state:'Maharashtra',district:'Pune',taluka:'Haveli',block:'Kothrud',area:'Kothrud Depot'} },
+    { id:'n2', fromUser:'u3', scope:'district', scopeValue:'Pune', title:'🏢 District Water Supply Maintenance', body:'Dear citizens of Pune district,\n\nPlanned maintenance of the main water supply pipeline will be carried out on 25th April 2026 (Saturday) from 6:00 AM to 2:00 PM.\n\nAll areas in Pune district may experience reduced water pressure during this period. Please store water accordingly.\n\nFor queries contact: Pune Municipal Corporation Water Dept.\nHelpline: 1800-XXX-XXXX', createdAt:'2026-04-23', area:{state:'Maharashtra',district:'Pune'} },
+    { id:'n3', fromUser:'u2', scope:'state', scopeValue:'Maharashtra', title:'🏛️ Maharashtra Ration Card Renewal Drive', body:'Maharashtra Government announces special Ration Card renewal camps across all districts.\n\nCamp Dates: 28th April - 5th May 2026\nDocuments required: Aadhaar Card, Old Ration Card, Proof of Address\n\nVisit your nearest Taluka office for details.', createdAt:'2026-04-21', area:{state:'Maharashtra'} }
+  ],
+  nextComplaintNum: 4,
+  nextNotifNum: 4
+};
+
+// ===================== STATE =====================
+let currentUser = null;
+let currentAddress = {};
+let addrStep = 0;
+const addrLevels = ['state','district','taluka','block','area'];
+const addrLabels = ['State','District','Taluka','Block','Area'];
+let currentNav = '';
+
+// ===================== LOGIN =====================
+function sendOTP() {
+  const phone = document.getElementById('phone-input').value.trim();
+  if (phone.length < 10) { alert('Enter valid 10-digit number'); return; }
+  document.getElementById('otp-phone-display').textContent = phone;
+  document.getElementById('login-step-phone').classList.add('hidden');
+  document.getElementById('login-step-otp').classList.remove('hidden');
+}
+
+function verifyOTP() {
+  const otp = document.getElementById('otp-input').value.trim();
+  const phone = document.getElementById('otp-phone-display').textContent;
+  if (otp.length < 6) { alert('Enter 6-digit OTP'); return; }
+  const found = DATA.users.find(u => u.phone === phone);
+  if (found) {
+    currentUser = found;
+    postLogin();
+  } else {
+    currentUser = { id:'u_new_'+Date.now(), name:'Citizen '+phone.slice(-4), phone, role:'citizen', scope:'area', scopeValue:null, area:null };
+    DATA.users.push(currentUser);
+    showAddressSetup();
+  }
+}
+
+function backToPhone() {
+  document.getElementById('login-step-phone').classList.remove('hidden');
+  document.getElementById('login-step-otp').classList.add('hidden');
+}
+
+function demoLogin(role) {
+  const map = { superuser:'u1', state:'u2', district:'u3', taluka:'u4', block:'u5', moderator:'u6', citizen:'u7' };
+  currentUser = DATA.users.find(u => u.id === map[role]);
+  postLogin();
+}
+
+function postLogin() {
+  if (currentUser.role === 'citizen' && !currentUser.area) {
+    showAddressSetup();
+  } else {
+    showApp();
+  }
+}
+
+// ===================== ADDRESS SETUP =====================
+function showAddressSetup() {
+  addrStep = 0;
+  currentAddress = {};
+  showScreen('s-address');
+  renderAddrStep();
+}
+
+function getAddrOptions(step) {
+  const geo = DATA.geography;
+  if (step === 0) return Object.keys(geo);
+  if (step === 1) return Object.keys(geo[currentAddress.state] || {});
+  if (step === 2) return Object.keys((geo[currentAddress.state]||{})[currentAddress.district]||{});
+  if (step === 3) return Object.keys(((geo[currentAddress.state]||{})[currentAddress.district]||{}).blocks||((geo[currentAddress.state]||{})[currentAddress.district]||{})[Object.keys((geo[currentAddress.state]||{})[currentAddress.district]||{})[0]]?.blocks||{});
+  // area
+  const t = (geo[currentAddress.state]||{})[currentAddress.district];
+  if (!t) return [];
+  const taluka = t[currentAddress.taluka];
+  if (!taluka) return [];
+  return taluka.blocks?.[currentAddress.block] || [];
+}
+
+function renderAddrStep() {
+  const label = document.getElementById('addr-label');
+  const sel = document.getElementById('addr-select');
+  const bc = document.getElementById('addr-breadcrumb');
+  label.textContent = 'Select ' + addrLabels[addrStep];
+  sel.innerHTML = '<option value="">-- Select '+addrLabels[addrStep]+' --</option>';
+  getAddrOptions(addrStep).forEach(o => { sel.innerHTML += `<option value="${o}">${o}</option>`; });
+  // breadcrumb
+  bc.innerHTML = addrLevels.map((l,i) => {
+    const cls = i < addrStep ? 'done' : i === addrStep ? 'current' : 'pending';
+    const val = currentAddress[l] ? currentAddress[l] : addrLabels[i];
+    return `<span class="bc-item ${cls}">${val}</span>` + (i < 4 ? '<span style="color:var(--text3);font-size:12px">›</span>' : '');
+  }).join('');
+}
+
+function addrNext() {
+  const val = document.getElementById('addr-select').value;
+  if (!val) { alert('Please select an option'); return; }
+  currentAddress[addrLevels[addrStep]] = val;
+  addrStep++;
+  if (addrStep >= addrLevels.length) {
+    currentUser.area = {...currentAddress};
+    currentUser.scopeValue = currentAddress.area;
+    showApp();
+  } else {
+    renderAddrStep();
+  }
+}
+
+// ===================== APP SHELL =====================
+function showApp() {
+  showScreen('s-app');
+  renderHeader();
+  renderSidebar();
+  navigateTo(getDefaultNav());
+}
+
+function renderHeader() {
+  const u = currentUser;
+  document.getElementById('hdr-avatar').textContent = u.name[0].toUpperCase();
+  document.getElementById('hdr-name').textContent = u.name;
+  const rb = document.getElementById('hdr-role-badge');
+  const roleMap = { superuser:['role-superuser','Super Admin'], state:['role-state','State'], district:['role-district','District'], taluka:['role-taluka','Taluka'], block:['role-block','Block'], moderator:['role-mod','Moderator'], citizen:['role-citizen','Citizen'] };
+  const [cls, label] = roleMap[u.role] || ['role-citizen','User'];
+  rb.className = 'role-badge ' + cls;
+  rb.textContent = label;
+  const loc = document.getElementById('hdr-location');
+  if (u.area) loc.textContent = [u.area.area, u.area.block, u.area.district].filter(Boolean).join(', ');
+  else if (u.scopeValue && u.scopeValue !== 'all') loc.textContent = u.scopeValue;
+  else loc.textContent = '';
+}
+
+function getDefaultNav() {
+  const navMap = { superuser:'su-dashboard', state:'st-dashboard', district:'di-dashboard', taluka:'ta-dashboard', block:'bl-dashboard', moderator:'mod-dashboard', citizen:'citizen-dashboard' };
+  return navMap[currentUser.role] || 'citizen-dashboard';
+}
+
+function renderSidebar() {
+  const u = currentUser;
+  const sidebar = document.getElementById('sidebar');
+  let html = '';
+  const navs = getNavItems();
+  navs.forEach(item => {
+    if (item.type === 'section') {
+      html += `<div class="nav-section">${item.label}</div>`;
+    } else {
+      html += `<div class="nav-item" id="nav-${item.id}" onclick="navigateTo('${item.id}')">${item.icon} <span>${item.label}</span></div>`;
+    }
+  });
+  sidebar.innerHTML = html;
+}
+
+function getNavItems() {
+  const role = currentUser.role;
+  if (role === 'superuser') return [
+    {type:'section',label:'Super Admin'},
+    {id:'su-dashboard',icon:'📊',label:'Dashboard'},
+    {id:'su-users',icon:'👥',label:'Manage Officers'},
+    {id:'su-complaints',icon:'📋',label:'All Complaints'},
+    {id:'su-notifications',icon:'📢',label:'Notifications'},
+    {id:'su-notify',icon:'✉️',label:'Send Alert'},
+  ];
+  if (role === 'state') return [
+    {type:'section',label:'State'},
+    {id:'st-dashboard',icon:'📊',label:'Dashboard'},
+    {id:'st-users',icon:'👥',label:'District Officers'},
+    {id:'st-complaints',icon:'📋',label:'State Complaints'},
+    {id:'su-notifications',icon:'📢',label:'View Alerts'},
+    {id:'su-notify',icon:'✉️',label:'Send State Alert'},
+  ];
+  if (role === 'district') return [
+    {type:'section',label:'District'},
+    {id:'di-dashboard',icon:'📊',label:'Dashboard'},
+    {id:'di-users',icon:'👥',label:'Taluka Officers'},
+    {id:'st-complaints',icon:'📋',label:'District Complaints'},
+    {id:'su-notifications',icon:'📢',label:'View Alerts'},
+    {id:'su-notify',icon:'✉️',label:'Send District Alert'},
+  ];
+  if (role === 'taluka') return [
+    {type:'section',label:'Taluka'},
+    {id:'ta-dashboard',icon:'📊',label:'Dashboard'},
+    {id:'ta-users',icon:'👥',label:'Block Officers'},
+    {id:'st-complaints',icon:'📋',label:'Taluka Complaints'},
+    {id:'su-notifications',icon:'📢',label:'View Alerts'},
+    {id:'su-notify',icon:'✉️',label:'Send Taluka Alert'},
+  ];
+  if (role === 'block') return [
+    {type:'section',label:'Block'},
+    {id:'bl-dashboard',icon:'📊',label:'Dashboard'},
+    {id:'bl-users',icon:'👥',label:'Moderators'},
+    {id:'st-complaints',icon:'📋',label:'Block Complaints'},
+    {id:'su-notifications',icon:'📢',label:'View Alerts'},
+    {id:'su-notify',icon:'✉️',label:'Send Block Alert'},
+  ];
+  if (role === 'moderator') return [
+    {type:'section',label:'Moderator'},
+    {id:'mod-dashboard',icon:'📊',label:'Dashboard'},
+    {id:'mod-complaints',icon:'📋',label:'Manage Complaints'},
+    {id:'su-notifications',icon:'📢',label:'View Alerts'},
+    {id:'su-notify',icon:'✉️',label:'Send Notification'},
+  ];
+  return [
+    {type:'section',label:'Citizen'},
+    {id:'citizen-dashboard',icon:'🏠',label:'Dashboard'},
+    {id:'citizen-complaints',icon:'📋',label:'My Complaints'},
+    {id:'citizen-notifications',icon:'📢',label:'Alerts & Updates'},
+    {id:'citizen-new',icon:'➕',label:'Lodge Complaint'},
+  ];
+}
+
+function navigateTo(page) {
+  currentNav = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const navEl = document.getElementById('nav-'+page);
+  if (navEl) navEl.classList.add('active');
+  renderPage(page);
+}
+
+function renderPage(page) {
+  const main = document.getElementById('main-content');
+  const pageMap = {
+    'citizen-dashboard': renderCitizenDashboard,
+    'citizen-complaints': renderCitizenComplaints,
+    'citizen-notifications': renderCitizenNotifications,
+    'citizen-new': () => { openModal('complaint-modal'); navigateTo('citizen-complaints'); },
+    'su-dashboard': renderAdminDashboard,
+    'st-dashboard': renderAdminDashboard,
+    'di-dashboard': renderAdminDashboard,
+    'ta-dashboard': renderAdminDashboard,
+    'bl-dashboard': renderAdminDashboard,
+    'mod-dashboard': renderModDashboard,
+    'su-users': renderUserManagement,
+    'st-users': renderUserManagement,
+    'di-users': renderUserManagement,
+    'ta-users': renderUserManagement,
+    'bl-users': renderUserManagement,
+    'mod-complaints': renderModComplaints,
+    'su-complaints': renderAllComplaints,
+    'st-complaints': renderAllComplaints,
+    'su-notifications': renderAllNotifications,
+    'su-notify': renderSendNotification,
+  };
+  const fn = pageMap[page];
+  if (fn) fn();
+}
+
+// ===================== CITIZEN PAGES =====================
+function renderCitizenDashboard() {
+  const u = currentUser;
+  const myComplaints = DATA.complaints.filter(c => c.userId === u.id);
+  const myNotifs = getRelevantNotifications();
+  const open = myComplaints.filter(c => c.status==='open').length;
+  const prog = myComplaints.filter(c => c.status==='progress').length;
+  const res = myComplaints.filter(c => c.status==='resolved').length;
+
+  let html = `<div class="page-title">Good morning, ${u.name.split(' ')[0]} 👋</div>
+  <div class="page-sub">${u.area ? [u.area.area, u.area.block, u.area.district].filter(Boolean).join(' · ') : ''}</div>
+  <div class="grid-3" style="margin-bottom:1.5rem">
+    <div class="stat-card"><div class="stat-label">Open</div><div class="stat-num" style="color:var(--amber)">${open}</div></div>
+    <div class="stat-card"><div class="stat-label">In Progress</div><div class="stat-num" style="color:var(--blue)">${prog}</div></div>
+    <div class="stat-card"><div class="stat-label">Resolved</div><div class="stat-num" style="color:var(--accent)">${res}</div></div>
+  </div>`;
+
+  // Recent notifications
+  if (myNotifs.length > 0) {
+    html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-size:16px;font-weight:600">Recent Alerts</div>
+      <span onclick="navigateTo('citizen-notifications')" style="font-size:13px;color:var(--accent);cursor:pointer">View all →</span>
+    </div>`;
+    myNotifs.slice(0,2).forEach(n => { html += renderNotifCard(n); });
+  }
+
+  // Recent complaints
+  if (myComplaints.length > 0) {
+    html += `<div style="display:flex;justify-content:space-between;align-items:center;margin:1.5rem 0 12px">
+      <div style="font-size:16px;font-weight:600">Recent Complaints</div>
+      <span onclick="navigateTo('citizen-complaints')" style="font-size:13px;color:var(--accent);cursor:pointer">View all →</span>
+    </div>`;
+    myComplaints.slice(0,2).forEach(c => { html += renderComplaintCard(c); });
+  }
+
+  html += `<button class="btn btn-primary" style="margin-top:1rem" onclick="openModal('complaint-modal')">➕ Lodge New Complaint</button>`;
+  document.getElementById('main-content').innerHTML = html;
+}
+
+function renderCitizenComplaints() {
+  const myComplaints = DATA.complaints.filter(c => c.userId === currentUser.id);
+  let html = `<div class="page-title">My Complaints</div>
+  <div class="page-sub">Track status of your submitted complaints</div>
+  <button class="btn btn-primary btn-sm" style="margin-bottom:1.5rem" onclick="openModal('complaint-modal')">➕ New Complaint</button>`;
+  if (myComplaints.length === 0) {
+    html += `<div class="empty-state"><div class="empty-icon">📋</div><p>No complaints yet. Click "New Complaint" to start.</p></div>`;
+  } else {
+    myComplaints.forEach(c => { html += renderComplaintCard(c, true); });
+  }
+  document.getElementById('main-content').innerHTML = html;
+}
+
+function renderCitizenNotifications() {
+  const notifs = getRelevantNotifications();
+  let html = `<div class="page-title">Alerts & Updates</div>
+  <div class="page-sub">Notifications from your area, block, taluka, district and state officers</div>`;
+  if (notifs.length === 0) {
+    html += `<div class="empty-state"><div class="empty-icon">📢</div><p>No notifications yet.</p></div>`;
+  } else {
+    notifs.forEach(n => { html += renderNotifCard(n); });
+  }
+  document.getElementById('main-content').innerHTML = html;
+}
+
+function getRelevantNotifications() {
+  const u = currentUser;
+  if (!u.area) return DATA.notifications;
+  return DATA.notifications.filter(n => {
+    if (n.scope === 'state') return n.scopeValue === u.area.state;
+    if (n.scope === 'district') return n.scopeValue === u.area.district;
+    if (n.scope === 'taluka') return n.scopeValue === u.area.taluka;
+    if (n.scope === 'block') return n.scopeValue === u.area.block;
+    if (n.scope === 'area') return n.scopeValue === u.area.area;
+    return false;
+  });
+}
+
+function renderComplaintCard(c, showTimeline=false) {
+  const statusMap = { open:['s-open','Open'], progress:['s-progress','In Progress'], resolved:['s-resolved','Resolved'], rejected:['s-rejected','Rejected'] };
+  const [scls, slabel] = statusMap[c.status] || ['s-open','Open'];
+  const imgHtml = c.img ? `<div class="complaint-img"><img src="${c.img}" style="width:100%;height:100%;object-fit:cover"></div>` : `<div class="complaint-img">📷</div>`;
+  let tlHtml = '';
+  if (showTimeline && c.updates.length > 0) {
+    tlHtml = `<div class="timeline">${c.updates.map((u,i) => `<div class="tl-item"><div class="tl-dot ${i===c.updates.length-1?'active':''}"></div><div><div class="tl-text">${u.msg}</div><div class="tl-time">${u.date}</div></div></div>`).join('')}</div>`;
+  }
+  return `<div class="complaint-item" onclick="showComplaintDetail('${c.id}')">
+    <div class="complaint-top"><span class="complaint-id">${c.id} · ${c.createdAt}</span><span class="status-badge ${scls}">${slabel}</span></div>
+    <div class="complaint-body">${imgHtml}<div class="complaint-content">
+      <div class="complaint-title">${c.category}</div>
+      <div class="complaint-desc">${c.desc}</div>
+      <div class="complaint-meta"><span>📍 ${c.area.area||c.area.block||''}</span></div>
+    </div></div>${tlHtml}
+  </div>`;
+}
+
+function renderNotifCard(n) {
+  const scopeLabel = { state:'State', district:'District', taluka:'Taluka', block:'Block', area:'Area' };
+  const scopeCls = { state:'scope-state', district:'scope-district', taluka:'scope-taluka', block:'scope-block', area:'scope-area' };
+  const sender = DATA.users.find(u => u.id === n.fromUser);
+  const isDevnagari = /[\u0900-\u097F]/.test(n.body);
+  return `<div class="notif-card">
+    <div class="notif-header">
+      <div>
+        <span class="notif-scope ${scopeCls[n.scope]||'scope-area'}">${scopeLabel[n.scope]||'Area'} · ${n.scopeValue}</span>
+        <div class="notif-title" style="margin-top:8px">${n.title}</div>
+      </div>
+    </div>
+    <div class="notif-body ${isDevnagari?'devanagari':''}">${n.body}</div>
+    <div class="notif-footer">
+      <span>${sender ? sender.name : 'Officer'}</span>
+      <span>${n.createdAt}</span>
+    </div>
+  </div>`;
+}
+
+function showComplaintDetail(id) {
+  const c = DATA.complaints.find(x => x.id === id);
+  if (!c) return;
+  const statusMap = { open:['s-open','Open'], progress:['s-progress','In Progress'], resolved:['s-resolved','Resolved'], rejected:['s-rejected','Rejected'] };
+  const [scls, slabel] = statusMap[c.status] || ['s-open','Open'];
+  let updateBtns = '';
+  if (['moderator','block','taluka','district','state','superuser'].includes(currentUser.role)) {
+    updateBtns = `<div style="margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1rem">
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px">Update Status</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="updateComplaintStatus('${c.id}','progress')">Set In Progress</button>
+        <button class="btn btn-ghost btn-sm" onclick="updateComplaintStatus('${c.id}','resolved')">Mark Resolved</button>
+        <button class="btn btn-ghost btn-sm" onclick="updateComplaintStatus('${c.id}','rejected')" style="color:var(--red)">Reject</button>
+      </div>
+    </div>`;
+  }
+  document.getElementById('complaint-detail-body').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <span style="color:var(--text2);font-size:13px">${c.id} · ${c.createdAt}</span>
+      <span class="status-badge ${scls}">${slabel}</span>
+    </div>
+    <div style="font-weight:600;font-size:16px;margin-bottom:6px">${c.category}</div>
+    <div style="font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:1rem">${c.desc}</div>
+    <div style="font-size:13px;color:var(--text3);margin-bottom:1rem">📍 ${Object.values(c.area).filter(Boolean).join(', ')}</div>
+    <div style="font-size:14px;font-weight:600;margin-bottom:8px">Timeline</div>
+    ${c.updates.map((u,i) => `<div class="tl-item"><div class="tl-dot ${i===c.updates.length-1?'active':''}"></div><div><div class="tl-text">${u.msg}</div><div class="tl-time">${u.date}</div></div></div>`).join('')}
+    ${updateBtns}
+  `;
+  openModal('complaint-detail-modal');
+}
+
+// ===================== ADMIN PAGES =====================
+function renderAdminDashboard() {
+  const u = currentUser;
+  const scopeComplaints = getScopedComplaints();
+  const open = scopeComplaints.filter(c=>c.status==='open').length;
+  const prog = scopeComplaints.filter(c=>c.status==='progress').length;
+  const res = scopeComplaints.filter(c=>c.status==='resolved').length;
+  const roleTitle = { superuser:'Super Admin Dashboard', state:'State Dashboard', district:'District Dashboard', taluka:'Taluka Dashboard', block:'Block Dashboard' };
+
+  let html = `<div class="page-title">${roleTitle[u.role]||'Dashboard'}</div>
+  <div class="page-sub">${u.scopeValue && u.scopeValue !== 'all' ? u.scopeValue : 'All areas'}</div>
+  <div class="grid-3" style="margin-bottom:1.5rem">
+    <div class="stat-card"><div class="stat-label">Open Complaints</div><div class="stat-num" style="color:var(--amber)">${open}</div></div>
+    <div class="stat-card"><div class="stat-label">In Progress</div><div class="stat-num" style="color:var(--blue)">${prog}</div></div>
+    <div class="stat-card"><div class="stat-label">Resolved</div><div class="stat-num" style="color:var(--accent)">${res}</div></div>
+  </div>
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-header"><div><div class="card-title">Recent Complaints</div><div class="card-sub">Latest in your jurisdiction</div></div>
+    <button class="btn btn-ghost btn-sm" onclick="navigateTo('st-complaints')">View All</button></div>`;
+  scopeComplaints.slice(0,3).forEach(c => { html += renderComplaintCard(c); });
+  if (scopeComplaints.length === 0) html += `<div class="empty-state"><div class="empty-icon">📋</div><p>No complaints in your area</p></div>`;
+  html += `</div>`;
+
+  html += `<div class="card">
+    <div class="card-header"><div><div class="card-title">Recent Notifications</div></div>
+    <button class="btn btn-ghost btn-sm" onclick="navigateTo('su-notify')">➕ Send</button></div>`;
+  DATA.notifications.slice(0,2).forEach(n => { html += renderNotifCard(n); });
+  html += `</div>`;
+
+  document.getElementById('main-content').innerHTML = html;
+}
+
+function renderModDashboard() {
+  const scopeComplaints = getScopedComplaints();
+  const open = scopeComplaints.filter(c=>c.status==='open').length;
+  let html = `<div class="page-title">Moderator Dashboard</div>
+  <div class="page-sub">${currentUser.scopeValue}</div>
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="stat-card"><div class="stat-label">Pending Complaints</div><div class="stat-num" style="color:var(--amber)">${open}</div></div>
+    <div class="stat-card"><div class="stat-label">Notifications Sent</div><div class="stat-num" style="color:var(--accent)">${DATA.notifications.filter(n=>n.fromUser===currentUser.id).length}</div></div>
+  </div>
+  <button class="btn btn-primary" onclick="openNotifModal()" style="margin-bottom:1rem">📢 Send Notification</button>
+  <div style="font-size:16px;font-weight:600;margin-bottom:12px">Pending Complaints</div>`;
+  scopeComplaints.filter(c=>c.status!=='resolved').forEach(c => { html += renderComplaintCard(c); });
+  document.getElementById('main-content').innerHTML = html;
+}
+
+function getScopedComplaints() {
+  const u = currentUser;
+  return DATA.complaints.filter(c => {
+    if (u.role === 'superuser') return true;
+    if (u.role === 'state') return c.area.state === u.scopeValue;
+    if (u.role === 'district') return c.area.district === u.scopeValue;
+    if (u.role === 'taluka') return c.area.taluka === u.scopeValue;
+    if (u.role === 'block') return c.area.block === u.scopeValue;
+    if (u.role === 'moderator') return c.area.area === u.scopeValue;
+    return c.userId === u.id;
+  });
+}
+
+function renderAllComplaints() {
+  const complaints = getScopedComplaints();
+  let html = `<div class="page-title">Complaints</div>
+  <div class="page-sub">All complaints in your jurisdiction</div>
+  <div class="card" style="overflow-x:auto">
+  <table class="mgmt-table">
+    <thead><tr><th>ID</th><th>Category</th><th>Area</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+    <tbody>`;
+  complaints.forEach(c => {
+    const statusMap = { open:'s-open', progress:'s-progress', resolved:'s-resolved', rejected:'s-rejected' };
+    html += `<tr>
+      <td style="font-weight:500">${c.id}</td>
+      <td>${c.category}</td>
+      <td style="color:var(--text2)">${c.area.area||c.area.block||''}</td>
+      <td><span class="status-badge ${statusMap[c.status]||'s-open'}">${c.status}</span></td>
+      <td style="color:var(--text3)">${c.createdAt}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="showComplaintDetail('${c.id}')">View</button></td>
+    </tr>`;
+  });
+  if (complaints.length === 0) html += `<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:2rem">No complaints found</td></tr>`;
+  html += `</tbody></table></div>`;
+  document.getElementById('main-content').innerHTML = html;
+}
+
+function renderModComplaints() { renderAllComplaints(); }
+
+function renderAllNotifications() {
+  let html = `<div class="page-title">Notifications</div>
+  <div class="page-sub">All notifications sent across the system</div>`;
+  DATA.notifications.forEach(n => { html += renderNotifCard(n); });
+  document.getElementById('main-content').innerHTML = html;
+}
+
+function renderSendNotification() {
+  document.getElementById('main-content').innerHTML = `<div class="page-title">Send Notification</div>
+  <div class="page-sub">Broadcast alerts to citizens in your area</div>
+  <div class="card" style="max-width:560px">
+    <div class="form-section">
+      <label class="form-label">Notification Scope</label>
+      <select class="form-select" id="inline-n-scope">${getScopeOptions()}</select>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Title</label>
+      <input class="form-input" id="inline-n-title" placeholder="e.g. 📢 पाणीपुरवठा सूचना 📢">
+    </div>
+    <div class="form-section">
+      <label class="form-label">Message</label>
+      <textarea class="form-textarea" id="inline-n-body" style="min-height:180px" placeholder="Write your notification message here..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="sendInlineNotification()">📢 Send Notification</button>
+  </div>`;
+}
+
+function getScopeOptions() {
+  const u = currentUser;
+  let opts = '';
+  const roleOrder = ['superuser','state','district','taluka','block','moderator'];
+  const idx = roleOrder.indexOf(u.role);
+  if (idx <= 0) opts += `<option value="state|${u.scopeValue||'All'}">State — ${u.scopeValue||'All'}</option>`;
+  if (idx <= 1) opts += `<option value="district|${u.scopeValue}">District — ${u.scopeValue||''}</option>`;
+  if (idx <= 2) opts += `<option value="taluka|${u.scopeValue}">Taluka — ${u.scopeValue||''}</option>`;
+  if (idx <= 3) opts += `<option value="block|${u.scopeValue}">Block — ${u.scopeValue||''}</option>`;
+  opts += `<option value="area|${u.scopeValue}">Area — ${u.scopeValue||''}</option>`;
+  return opts;
+}
+
+function renderUserManagement() {
+  const u = currentUser;
+  const childRole = { superuser:'state', state:'district', district:'taluka', taluka:'block', block:'moderator' };
+  const child = childRole[u.role] || 'moderator';
+  const managed = DATA.users.filter(us => us.role === child && (u.scopeValue === 'all' || us.scopeValue === u.scopeValue || true));
+  const roleLabels = { state:'State Officers', district:'District Officers', taluka:'Taluka Officers', block:'Block Officers', moderator:'Moderators' };
+
+  let html = `<div class="page-title">Manage ${roleLabels[child]||'Officers'}</div>
+  <div class="page-sub">Add and manage officers under your jurisdiction</div>
+  <button class="btn btn-primary btn-sm" style="margin-bottom:1.5rem" onclick="openUserModal('${child}')">➕ Add ${child} Officer</button>`;
+
+  if (managed.length === 0) {
+    html += `<div class="empty-state"><div class="empty-icon">👤</div><p>No ${child} officers added yet</p></div>`;
+  } else {
+    managed.forEach(um => {
+      html += `<div class="user-row">
+        <div class="user-row-left">
+          <div class="user-avatar">${um.name[0]}</div>
+          <div class="user-info"><h4>${um.name}</h4><p>${um.phone} · ${um.scopeValue||''}</p></div>
+        </div>
+        <span class="role-badge role-${um.role}">${um.role}</span>
+      </div>`;
+    });
+  }
+  document.getElementById('main-content').innerHTML = html;
+}
+
+// ===================== MODALS & ACTIONS =====================
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function openNotifModal() {
+  document.getElementById('n-scope').innerHTML = getScopeOptions();
+  openModal('notif-modal');
+}
+
+function openUserModal(childRole) {
+  document.getElementById('user-modal-title').textContent = 'Add ' + childRole + ' Officer';
+  const u = currentUser;
+  const areaEl = document.getElementById('um-area');
+  const areaSection = document.getElementById('um-area-section');
+  const areaLabel = document.getElementById('um-area-label');
+  const geo = DATA.geography;
+  let options = [];
+  if (childRole === 'state') options = Object.keys(geo);
+  else if (childRole === 'district') options = u.scopeValue ? Object.keys(geo[u.scopeValue]||{}) : Object.keys(geo).flatMap(s => Object.keys(geo[s]));
+  else if (childRole === 'taluka') options = Object.keys(geo).flatMap(s => Object.keys(geo[s]||{}).flatMap(d => Object.keys(geo[s][d]||{})));
+  else if (childRole === 'block') options = Object.keys(geo).flatMap(s => Object.keys(geo[s]||{}).flatMap(d => Object.keys(geo[s][d]||{}).flatMap(t => Object.keys(geo[s][d][t]?.blocks||{}))));
+  else if (childRole === 'moderator') options = Object.keys(geo).flatMap(s => Object.keys(geo[s]||{}).flatMap(d => Object.keys(geo[s][d]||{}).flatMap(t => Object.keys(geo[s][d][t]?.blocks||{}).flatMap(b => geo[s][d][t].blocks[b]||[]))));
+  areaEl.innerHTML = options.map(o => `<option value="${o}">${o}</option>`).join('');
+  areaLabel.textContent = 'Assign ' + childRole.charAt(0).toUpperCase() + childRole.slice(1);
+  document.getElementById('um-name').value = '';
+  document.getElementById('um-phone').value = '';
+  document.getElementById('um-area').dataset.role = childRole;
+  openModal('user-modal');
+}
+
+function saveUser() {
+  const name = document.getElementById('um-name').value.trim();
+  const phone = document.getElementById('um-phone').value.trim();
+  const area = document.getElementById('um-area').value;
+  const role = document.getElementById('um-area').dataset.role;
+  if (!name || !phone || !area) { alert('Please fill all fields'); return; }
+  DATA.users.push({ id:'u_'+Date.now(), name, phone, role, scope:role, scopeValue:area });
+  closeModal('user-modal');
+  renderPage(currentNav);
+}
+
+function submitComplaint() {
+  const cat = document.getElementById('c-category').value;
+  const desc = document.getElementById('c-desc').value.trim();
+  if (!desc) { alert('Please describe the issue'); return; }
+  const num = `CMP-${String(DATA.nextComplaintNum++).padStart(3,'0')}`;
+  const today = new Date().toISOString().split('T')[0];
+  const preview = document.getElementById('c-preview');
+  DATA.complaints.unshift({
+    id: num, userId: currentUser.id, category: cat, desc, status: 'open',
+    createdAt: today, updatedAt: today,
+    area: currentUser.area || { state:'Maharashtra', district:'Pune', taluka:'Haveli', block:'Kothrud', area:'Kothrud Depot' },
+    img: preview.style.display !== 'none' ? preview.src : null,
+    updates: [{ msg:'Complaint received', date:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short'}) }]
+  });
+  document.getElementById('c-desc').value = '';
+  document.getElementById('c-preview').style.display = 'none';
+  closeModal('complaint-modal');
+  navigateTo('citizen-complaints');
+}
+
+function sendNotification() {
+  const scopeRaw = document.getElementById('n-scope').value;
+  const title = document.getElementById('n-title').value.trim();
+  const body = document.getElementById('n-body').value.trim();
+  if (!title || !body) { alert('Please fill all fields'); return; }
+  const [scope, scopeValue] = scopeRaw.split('|');
+  const today = new Date().toISOString().split('T')[0];
+  DATA.notifications.unshift({ id:'n'+DATA.nextNotifNum++, fromUser:currentUser.id, scope, scopeValue, title, body, createdAt:today, area:currentUser.area||{} });
+  document.getElementById('n-title').value = '';
+  document.getElementById('n-body').value = '';
+  closeModal('notif-modal');
+  alert('Notification sent!');
+}
+
+function sendInlineNotification() {
+  const scopeRaw = document.getElementById('inline-n-scope').value;
+  const title = document.getElementById('inline-n-title').value.trim();
+  const body = document.getElementById('inline-n-body').value.trim();
+  if (!title || !body) { alert('Please fill all fields'); return; }
+  const [scope, scopeValue] = scopeRaw.split('|');
+  const today = new Date().toISOString().split('T')[0];
+  DATA.notifications.unshift({ id:'n'+DATA.nextNotifNum++, fromUser:currentUser.id, scope, scopeValue, title, body, createdAt:today, area:currentUser.area||{} });
+  document.getElementById('inline-n-title').value = '';
+  document.getElementById('inline-n-body').value = '';
+  const main = document.getElementById('main-content');
+  const alert = document.createElement('div');
+  alert.className = 'alert alert-success';
+  alert.textContent = '✓ Notification sent to ' + scopeValue + ' (' + scope + ' level)';
+  main.prepend(alert);
+  setTimeout(() => alert.remove(), 3000);
+}
+
+function updateComplaintStatus(id, status) {
+  const c = DATA.complaints.find(x => x.id === id);
+  if (!c) return;
+  c.status = status;
+  const msgMap = { progress:'Assigned to officer, work in progress', resolved:'Issue resolved ✓', rejected:'Complaint rejected' };
+  c.updates.push({ msg: msgMap[status]||status, date:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short'}) });
+  closeModal('complaint-detail-modal');
+  renderPage(currentNav);
+}
+
+function previewImg(input, previewId) {
+  const preview = document.getElementById(previewId);
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => { preview.src = e.target.result; preview.style.display = 'block'; };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function logout() {
+  currentUser = null;
+  showScreen('s-login');
+  document.getElementById('login-step-phone').classList.remove('hidden');
+  document.getElementById('login-step-otp').classList.add('hidden');
+  document.getElementById('phone-input').value = '';
+  document.getElementById('otp-input').value = '';
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.add('hidden'); });
+});
+</script>
+</body>
+</html>
